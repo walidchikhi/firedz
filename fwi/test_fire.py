@@ -1,6 +1,10 @@
 import pandas as pd
 import numpy as np
-#import datetime
+from datetime import date
+
+
+# Get today's date
+today = date.today()
 ###################################################  FFMC  ###################################################
 
 def calculate_ffmc(T, H, W,r, prev_ffmc=85):
@@ -57,7 +61,7 @@ def calculate_dmc(T, H, r, prev_dmc=6):
 
     if T < -1.1 :
         T=-1.1
-    k = (1.894* (T + 1.1)* (100.0 - H)* Le[5]* 0.000001)
+    k = (1.894* (T + 1.1)* (100.0 - H)* Le[today.month]* 0.000001)
 
     new_dmc=  prev_dmc + 100.0 * k
     return max(0, new_dmc)
@@ -72,7 +76,7 @@ def calculate_dc(T, r, prev_dc=15):
         qo= 800 * np.exp(-prev_dc / 400) 
         qr = qo + 3.937 * rd
         dr=400 * np.log(800 / qr)
-        v=0.36 * (T + 2.8) + Lf[5]
+        v=0.36 * (T + 2.8) + Lf[today.month]
         new_dc= dr +0.5 * v
      
     return max(0, new_dc)
@@ -135,3 +139,4 @@ try:
     print(f"FWI calculations completed. Output saved to: {output_path}")
 except Exception as e:
     print(f"Error: {e}")
+
