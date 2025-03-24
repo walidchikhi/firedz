@@ -1,13 +1,17 @@
 import pandas as pd
 import numpy as np
-from datetime import date
+from datetime import datetime, timedelta
+import math 
 
+# Get today's date and day length
+def day_length(latitude):
+    day_of_year = (datetime.now() + timedelta(days=1)).timetuple().tm_yday
+    delta = math.radians(23.44) * math.sin(math.radians(360 * (284 + day_of_year) / 365))
+    return (24 / math.pi) * math.acos(-math.tan(math.radians(latitude)) * math.tan(delta))
 
-# Get today's date
-today = date.today()
 ###################################################  FFMC  ###################################################
 
-def calculate_ffmc(T, H, W,r, prev_ffmc=85):
+def calculate_ffmc(T, H, W,r, prev_ffmc):
 
     mo = 147.2 * (101 - prev_ffmc) / (59.5 + prev_ffmc)
     if r > 0.5 :
@@ -36,10 +40,8 @@ def calculate_ffmc(T, H, W,r, prev_ffmc=85):
 
     return max(0, min(101, new_ffmc))        
 ###################################################  DMC  ###################################################
-def calculate_dmc(T, H, r, prev_dmc=6):
+def calculate_dmc(lat,T, H, r,prev_dmc):
     
-    #month = datetime.now(s).strftime("%b")
-    Le = [6.5, 7.5, 9.0, 12.8, 13.9, 13.9, 12.4, 10.9, 9.4, 8.0, 7.0, 6.0]
 
     if r>1.5:
         re = 0.92 * r - 1.27
@@ -61,22 +63,24 @@ def calculate_dmc(T, H, r, prev_dmc=6):
 
     if T < -1.1 :
         T=-1.1
-    k = (1.894* (T + 1.1)* (100.0 - H)* Le[today.month]* 0.000001)
-
+    dl=day_length(lat)
+    k = (1.894* (T + 1.1)* (100.0 - H)* dl * 0.000001)
+    
     new_dmc=  prev_dmc + 100.0 * k
     return max(0, new_dmc)
 ###################################################  DC  ###################################################
 
-def calculate_dc(T, r, prev_dc=15):
+def calculate_dc(lat,T, r, prev_dc):
     new_dc=prev_dc
-    Lf = [-1.6, -1.6, -1.6, 0.9 , 3.8, 5.8, 6.4, 5.0, 2.4, 0.4, -1.6, -1.6]
 
     if r > 2.8:
         rd = 0.83 * r - 1.27
         qo= 800 * np.exp(-prev_dc / 400) 
         qr = qo + 3.937 * rd
         dr=400 * np.log(800 / qr)
-        v=0.36 * (T + 2.8) + Lf[today.month]
+        dl=day_length(lat)
+
+        v=0.36 * (T + 2.8) + dl
         new_dc= dr +0.5 * v
      
     return max(0, new_dc)
@@ -107,20 +111,28 @@ def calculate_fwi(ffmc, dmc, dc,W):
         fwi = fwi_i
     return max(0, fwi),max(0,fwi_i), isi,bui 
 
-def process_fwi_data(file_path):
-    df = pd.read_csv(file_path).dropna(axis=1, how="all")  # Removes empty columns
+def process_fwi_data(input_path,prec_path):
+    
+    # Load previous day's values from prec.csv
+    prec_df = pd.read_csv(prec_path)
 
+    # Load today's weather data from fire_weather_input.csv
+    input_df = pd.read_csv(input_path)
 
-    # Ensure correct column names
-    required_columns = {'Temperature', 'humidite', 'Wind', 'preceptation'}
+    # Merge input and prec data based on lat and lon
+    df = pd.merge(input_df, prec_df, on=['lat', 'lon'], how='left')    # Load previous day's values from prec.csv
+ 
+
+    #Ensure correct column names
+    required_columns = {'lat','lon','Temperature', 'humidite', 'Wind', 'preceptation','ffmc_prec','dmc_prec','dc_prec'}
     missing_columns = required_columns - set(df.columns)
     
     if missing_columns:
         raise ValueError(f"Missing column(s) in CSV: {missing_columns}")
 
-    df['FFMC'] = df.apply(lambda row: calculate_ffmc(row['Temperature'], row['humidite'],row['Wind'] ,row['preceptation']), axis=1)
-    df['DMC'] = df.apply(lambda row: calculate_dmc(row['Temperature'], row['humidite'], row['preceptation']), axis=1)
-    df['DC'] = df.apply(lambda row: calculate_dc(row['Temperature'], row['preceptation']), axis=1)
+    df['FFMC'] = df.apply(lambda row: calculate_ffmc(row['Temperature'], row['humidite'], row['Wind'], row['preceptation'], row['ffmc_prec']), axis=1)
+    df['DMC'] = df.apply(lambda row: calculate_dmc(row['lat'],row['Temperature'], row['humidite'], row['preceptation'],row['dmc_prec']), axis=1)
+    df['DC'] = df.apply(lambda row: calculate_dc(row['lat'],row['Temperature'], row['preceptation'],row['dc_prec']), axis=1)
     df['FWI'] = df.apply(lambda row: calculate_fwi(row['FFMC'], row['DMC'], row['DC'],row['Wind'])[0], axis=1)
     df['FWI_inter'] = df.apply(lambda row: calculate_fwi(row['FFMC'], row['DMC'], row['DC'],row['Wind'])[1], axis=1)
     df['ISI'] = df.apply(lambda row: calculate_fwi(row['FFMC'], row['DMC'], row['DC'],row['Wind'])[2], axis=1)
@@ -129,14 +141,19 @@ def process_fwi_data(file_path):
     return df
 
 # File path
-file_path = "/Users/imad/Desktop/fire_indexes/input.csv"
-
+input_path = "/Users/imad/Desktop/fire_indexes/input_data/input.csv"
+prec_path = "/Users/imad/Desktop/fire_indexes/input_data/prec.csv"
 # Process data
 try:
-    df_result = process_fwi_data(file_path)
-    output_path = "/Users/imad/Desktop/fire_indexes/output.csv"
+    df_result = process_fwi_data(input_path,prec_path)
+    output_path = "/Users/imad/Desktop/fire_indexes/output_data/output.csv"
     df_result.to_csv(output_path, index=False)
     print(f"FWI calculations completed. Output saved to: {output_path}")
+    #creat and save the new prec.csv file 
+    new_prec_df = df_result[['lat', 'lon', 'FFMC', 'DMC', 'DC']]
+    #rename the first line so it will correspond to the script once it's used again
+    new_prec_df.columns = ['lat', 'lon', 'ffmc_prec', 'dmc_prec', 'dc_prec']
+    new_prec_df.to_csv(prec_path,index=False)
 except Exception as e:
     print(f"Error: {e}")
-
+    
