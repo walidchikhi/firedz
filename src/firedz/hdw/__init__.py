@@ -14,8 +14,5 @@ __all__ = []
 __authors__ = ['Walid CHIKHI']
 
 
-class hdwError(Exception):
-    """Errors class for the package."""
-    pass
 
-import .hdw 
+from .hdw import hdwClasses 

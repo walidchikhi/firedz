@@ -14,16 +14,24 @@ from functools import reduce
 from mpl_toolkits.basemap import Basemap
 
 
-class hdwClasses:
+class hdwClasses(object):
     """
     Class to calculate HDW (High Danger Weather) index.
     """
-    def __init__(self, config):
-        self.config = config
-
-
-        
-    def calculate_hdw(self,table):
+    def __init__(self):
+        """
+        Initialize the HDW class.
+        """
+        pass
+    def __repr__(self):
+        """
+        Return a string representation of the HDW class.
+        """
+        return "HDW Class"
+    
+    
+    
+    def calculate_hdw(table):
         """
         Calculate HDW index based on temperature, humidity, wind speed, and vegetation type.
         table must have cols ['t2m', 'rh2m', 'u', 'v', 'veg_coef'].
