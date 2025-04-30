@@ -2,3 +2,5 @@ data/*
 */data/*
 tmax*
 */__pycache__/*
+*egg*
+tests/*
