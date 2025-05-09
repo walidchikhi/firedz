@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "firedz"
+dynamic = ["version"]
+description = "firedz : Meteorological Fire Index forecast for DZair"
+authors = [
+    { name = "Walid CHIKHI", email = "waliidchikhi@gmail.com" },
+    { name = "KERROUMI Nour Elisslam", email = "n.kerroumi@meteo.dz" },
+    { name = "HELALI MAHIDDINE ImadEddine", email = "i.helali@meteo.dz" },
+
+]
+maintainers = [
+  { name = "Walid CHIKHI", email = "waliidchikhi@gmail.com" },
+  { name = "KERROUMI Nour Elisslam", email = "n.kerroumi@meteo.dz" },
+  { name = "HELALI MAHIDDINE ImadEddine", email = "i.helali@meteo.dz" },
+]
+
+readme = "README.md"
+license = {file = "LICENSE.txt"}
+keywords = ["NWP", "meteorology", "Fire", "FWI","Production","WildFire","HDW","KBDI"]
+
+classifiers = [
+    'Development Status :: 5 - Production/Stable',
+    'Intended Audience :: Science/Research',
+    'Intended Audience :: Developers',
+    'Programming Language :: Python',
+    'Programming Language :: Python :: 3.6',
+    'Programming Language :: Python :: 3.7',
+    'Programming Language :: Python :: 3.8',
+    'Programming Language :: Python :: 3.10',
+    'Programming Language :: Python :: 3.11',
+    'Programming Language :: Python :: 3.12',
+    'Operating System :: Unix',
+]
+
+
+requires-python = ">=3.6"
+dependencies=[
+        "paramiko",
+        "numpy",      
+        "pandas",
+	"pytaps",
+	"matplotlib",
+	"cartopy",
+	"geopandas",
+	"shapely"
+            ]
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "firedz.__version__"}
+
+[project.urls]
+source = "https://github.com/NWP-Dz/Fire_dz.git"
+download = "https://github.com/NWP-Dz/Fire_dz/releases"
+tracker = "https://github.com/NWP-Dz/Fire_dz/issues"
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "src",
+             ]
