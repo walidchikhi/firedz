@@ -7,12 +7,12 @@ from functools import reduce
 """
 Class to handle fire risk calculations.
 """
-def read_data(file_path):
+def read_data(file_path,parameter):
     """
     Read data from a given file path.
-        """
+    """
     try:
-        data = pd.read_csv(file_path, delim_whitespace=True)
+        data = pd.read_csv(file_path, delim_whitespace=True,names=["longitude", "latitude", parameter])
         return data
     except Exception as e:
         print(f"Error reading file {file_path}: {e}")
@@ -76,22 +76,30 @@ def prepare_grids_from_table(table, lon_col , lat_col, value_col):
     return lon_grid, lat_grid, value_grid
   
 
-def assign_vigilance(index_value, thresholds, labels):
-    """
-    Assign vigilance level based on HDW value.
-
-    Parameters:
-    - index_value: float, value of HDW
-    - thresholds: list of float, thresholds defining the vigilance classes (must be sorted ascending)
-    - labels: list of str, labels corresponding to each vigilance class
-
-    Returns:
-    - str: assigned vigilance label
-    """
-
+def assign_vigilance_single(value, thresholds, labels, label_num=None, colors=None):
     for i in range(len(thresholds) - 1):
-        if thresholds[i] <= index_value < thresholds[i + 1]:
-            return labels[i]
-    
-    # Si la valeur dépasse tous les seuils
-    return labels[-1]
+        if thresholds[i] <= value < thresholds[i + 1]:
+            return {
+                'level': label_num[i] if label_num else i,
+                'label': labels[i],
+                'color': colors[i] if colors else None
+            }
+    return {
+        'level': label_num[-1] if label_num else len(thresholds) - 1,
+        'label': labels[-1],
+        'color': colors[-1] if colors else None
+    }
+
+
+def calculate_wind(u,v):
+    """
+    Calculate wind speed from u and v components.
+    """
+    return np.sqrt(u**2 + v**2)
+
+
+def calculate_wind_direction(u, v):
+    """
+    Calculate wind direction from u and v components.
+    """
+    return np.arctan2(u, v) * 180 / np.pi

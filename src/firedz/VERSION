@@ -1,5 +1,1 @@
-        config = load_config()
-        AA, MM, DD, RES, AA_next, MM_next, DD_next, AA_nn ,MM_nn,DD_nn = read_date()
-        fetch_files(config, AA, MM, DD, RES)
-        run_next_program('1-extract_fields.py')
-
+1.0.0

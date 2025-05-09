@@ -12,7 +12,7 @@ developed by Météo-Algérie.
 __all__ = []
 __version__ = "1.0.0"
 __license__ = 'CeCILL-C'
-__authors__ = ['Kerroumi Nour Elisslam']
+__authors__ = ['CHIKHI Walid', 'Kerroumi Nour Elisslam','HELALI MAHIDDINE ImadEddine']
 
 
 

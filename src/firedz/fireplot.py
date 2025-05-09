@@ -8,11 +8,12 @@ Plot a numpy 2D Fire index using Matplotlib & Basemap
 import matplotlib.pyplot as plt
 from mpl_toolkits.basemap import Basemap
 from datetime import datetime
-
-def plot_map(table, lon_grid, lat_grid, index_grid,
+import matplotlib.colors as mcolors
+import os 
+def plot_map(table,lon_grid, lat_grid, index_grid,
              lon_name='longitude',
              lat_name='latitude',
-             year=None, month=None, day=None, hour=None,
+             year=None, month=None, day=None, hour=None,index_name=None,
              levels=None,
              colors=None,
              text_labels=None,
@@ -45,6 +46,7 @@ def plot_map(table, lon_grid, lat_grid, index_grid,
     hour = hour if hour is not None else now.hour
 
     fig, ax = plt.subplots(figsize=(10, 8))
+    cmap = mcolors.LinearSegmentedColormap.from_list("custom_cmap", colors, N=len(levels))
 
     m = Basemap(projection='cyl',
                 llcrnrlon=min(table[lon_name]),
@@ -60,7 +62,7 @@ def plot_map(table, lon_grid, lat_grid, index_grid,
 
     cf = m.contourf(x, y, index_grid, levels=levels, colors=colors, extend='max')
 
-    cbar = m.colorbar(cf, ax=ax, location='right', ticks=levels)
+    cbar = m.colorbar(cf, ax=ax,cmap = cmap ,  location='right', ticks=levels)
     if text_labels:
         cbar.ax.set_yticklabels(text_labels)
     cbar.set_label('Fire Index Level')
@@ -76,7 +78,7 @@ def plot_map(table, lon_grid, lat_grid, index_grid,
         else:
             os.makedirs(save_path, exist_ok=True)
         
-        filename = f'{save_path}/HDW_{year}_{month:02d}_{day:02d}_{hour:02d}.png'
+        filename = f'{save_path}/{index_name}_{year}{month.zfill(2)}{day.zfill(2)}_{str(hour).zfill(2)}.png'
         plt.savefig(filename, dpi=400)
         plt.close()
     else:
