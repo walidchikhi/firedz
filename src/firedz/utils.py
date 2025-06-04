@@ -12,7 +12,7 @@ def read_data(file_path,parameter):
     Read data from a given file path.
     """
     try:
-        data = pd.read_csv(file_path, delim_whitespace=True,names=["longitude", "latitude", parameter])
+        data = pd.read_csv(file_path, sep=r"\s+", engine="python",names=["longitude", "latitude", parameter])
         return data
     except Exception as e:
         print(f"Error reading file {file_path}: {e}")
