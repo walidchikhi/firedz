@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "firedz"
 dynamic = ["version"]
-description = "firedz : Meteorological Fire Index forecast for DZair"
+description = "Fire risk index calculations (HDW, FWI) and visualization for meteorological forecasting"
 authors = [
     { name = "Walid CHIKHI", email = "waliidchikhi@gmail.com" },
     { name = "KERROUMI Nour Elisslam", email = "n.kerroumi@meteo.dz" },
@@ -20,7 +20,7 @@ maintainers = [
 
 readme = "README.md"
 license = {file = "LICENSE.txt"}
-keywords = ["NWP", "meteorology", "Fire", "FWI","Production","WildFire","HDW","KBDI"]
+keywords = ["NWP", "meteorology", "Fire", "FWI", "HDW", "KBDI", "WildFire", "Visualization", "Cartopy"]
 
 classifiers = [
     'Development Status :: 5 - Production/Stable',
@@ -39,15 +39,24 @@ classifiers = [
 
 requires-python = ">=3.6"
 dependencies=[
-        "paramiko",
         "numpy",      
         "pandas",
-	"pytaps",
 	"matplotlib",
 	"cartopy",
 	"geopandas",
-	"shapely"
+	"shapely",
+        "xarray",
+        "cfgrib"
             ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.1.0",
+    "build>=1.0",
+    "twine>=4.0"
+]
 [tool.setuptools]
 include-package-data = true
 
@@ -61,6 +70,12 @@ version = {attr = "firedz.__version__"}
 source = "https://github.com/NWP-Dz/Fire_dz.git"
 download = "https://github.com/NWP-Dz/Fire_dz/releases"
 tracker = "https://github.com/NWP-Dz/Fire_dz/issues"
+
+[project.scripts]
+# CLI entry points for operational use
+# Example: firedz-fetch --help
+# firedz-fetch = "firedz.cli:fetch_main"
+# firedz-calculate = "firedz.cli:calculate_main"
 
 [tool.pytest.ini_options]
 pythonpath = [

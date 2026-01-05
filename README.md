@@ -15,7 +15,8 @@ Optimized for Mediterranean climates (specifically the Algeria/DZ region), it br
 - **Hybrid Indices:** Implements both the **HDW (Hot-Dry-Windy)** index for dynamic fire behavior and the **IFM (Indice Forêt Météo / FWI)** for cumulative fuel dryness.
 - **NWP Native:** Built-in support for GRIB and NetCDF formats (via `xarray` and `cfgrib`), specifically tuned for AROME and ALADIN models.
 - **VPD Core:** Accurate Vapor Pressure Deficit (VPD) calculations for fuel flammability assessment.
-- **Operational Scalability:** Modular architecture designed for integration into 24/7 automated forecasting pipelines.
+- **Cartographic Visualization:** Modern map generation using Cartopy with customizable color schemes and vigilance levels.
+- **Utility Functions:** Data conversion tools (Kelvin to Celsius, humidity percentages), spatial merging, and grid preparation.
 
 ---
 

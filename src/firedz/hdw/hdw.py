@@ -11,7 +11,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 from functools import reduce
-from mpl_toolkits.basemap import Basemap
 
 
 class hdwClasses(object):
@@ -38,10 +37,10 @@ class hdwClasses(object):
         """
         
         # Calculate saturation vapor pressure and actual vapor pressure
-        es = 6.112 * np.exp((17.62 * df['t2m']) / (243.12 + df['t2m']))
-        e = (df['rh2m'] * es) / 100
+        es = 6.112 * np.exp((17.62 * table['t2m']) / (243.12 + table['t2m']))
+        e = (table['rh2m'] * es) / 100
         # Calculate wind speed
-        wind_speed = np.sqrt(df['u']**2 + df['v']**2)
+        wind_speed = np.sqrt(table['u']**2 + table['v']**2)
         
         
         table['wind'] = wind_speed

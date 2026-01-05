@@ -2,6 +2,9 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 from functools import reduce
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 """
@@ -15,7 +18,7 @@ def read_data(file_path,parameter):
         data = pd.read_csv(file_path, sep=r"\s+", engine="python",names=["longitude", "latitude", parameter])
         return data
     except Exception as e:
-        print(f"Error reading file {file_path}: {e}")
+        logger.error(f"Error reading file {file_path}: {e}")
         return None
     
     
